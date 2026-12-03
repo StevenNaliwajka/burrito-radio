@@ -1,6 +1,20 @@
 {
 	"title": "Burrito Radio (Crosley Cooper)",
 	"type": "entity",
-	"tags": ["fun", "build"],
-	"ignore": ["relay/*", "tests/*", "tools/*", "docs/*", "*.md", ".git*", "*.py", "*.sh"]
+	"tags": [
+		"fun",
+		"build"
+	],
+	"description": "A Crosley Cooper radio you can put anywhere: it plays YouTube videos and playlists, Spotify links (matched on YouTube) and the server's own music, heard by everyone nearby in 3D. Needs the server to run the radio relay (see the README).",
+	"ignore": [
+		"relay/*",
+		"tests/*",
+		"tools/*",
+		"docs/*",
+		"*.md",
+		".git*",
+		"*.py",
+		"*.sh",
+		"LICENSE"
+	]
 }

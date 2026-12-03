@@ -154,7 +154,7 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(code, 416)
 
     def test_public_cannot_trigger_downloads(self):
-        # through EdgeGate every request carries X-Forwarded-For: the control half wants the key
+        # through the reverse proxy every request carries X-Forwarded-For: the control half wants the key
         fwd = {"X-Forwarded-For": "203.0.113.9"}
         self.assertEqual(self.get("/resolve?q=x", fwd)[0], 403)
         self.assertEqual(self.get("/fetch?key=yt-dQw4w9WgXcQ", fwd)[0], 403)
@@ -171,7 +171,7 @@ class RelayTest(unittest.TestCase):
         ip = None
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            s.connect(("10.255.255.255", 1))
+            s.connect(("203.0.113.1", 1))  # TEST-NET-3: any routed address picks the LAN interface
             ip = s.getsockname()[0]
             s.close()
         except OSError:
@@ -256,7 +256,7 @@ class RelayTest(unittest.TestCase):
 
     # ------------------------------------------------------------ more features
     def test_only_youtube_and_spotify_links_play(self):
-        for bad in ("https://cdn.example.com/music/Night%20Drive.mp3", "http://10.9.1.13:8090/radio/health",
+        for bad in ("https://cdn.example.com/music/Night%20Drive.mp3", "http://203.0.113.13:8090/radio/health",
                     "http://127.0.0.1:22/", "file:///etc/passwd", "ftp://example.com/a.mp3",
                     "https://vimeo.com/76979871", "https://soundcloud.com/a/b", "javascript:alert(1)",
                     "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ", "example.com/song.mp3",

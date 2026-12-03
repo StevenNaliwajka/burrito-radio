@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Deploy the radio to a GMod box over ssh (root): the relay service and the addon.
 #
-#   tools/deploy.sh gmod.lan              both (relay first)
-#   tools/deploy.sh 10.9.1.13 --addon     just the Lua addon
-#   tools/deploy.sh 10.9.1.13 --relay     just the relay
+#   tools/deploy.sh <relay-host>            both (relay first)
+#   tools/deploy.sh <relay-host> --addon    just the Lua addon
+#   tools/deploy.sh <relay-host> --relay    just the relay
 #
 # The addon goes to /opt/gmod/garrysmod/addons/burrito_radio from `git archive`
 # of REF (default HEAD, so commit first), staged OUTSIDE addons/ and copied over
@@ -16,7 +16,7 @@ WHAT="${2:-all}"
 REF="${REF:-HEAD}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GM="${GM:-/opt/gmod/garrysmod}"
-SSH=(ssh -o ConnectTimeout=10 "root@$HOST")
+SSH=(ssh -o ConnectTimeout=10 -l root "$HOST")
 
 if [ "$WHAT" = all ] || [ "$WHAT" = --relay ]; then
   echo "== relay -> $HOST"

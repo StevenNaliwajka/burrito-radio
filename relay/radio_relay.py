@@ -9,7 +9,7 @@ and keep it; every player then downloads the same file from here.
 
 Two halves, two audiences:
 
-  PUBLIC  (players' game clients, through EdgeGate at https://www.naliwajka.com/radio)
+  PUBLIC  (players' game clients, through a reverse proxy: https://<your-domain>/radio)
       GET  /radio/health                 {"ok": true, ...}
       GET  /radio/a/<key>.mp3            a ready track, with Range support so a
                                          player who walks up mid-song can seek
@@ -685,7 +685,7 @@ class Handler(BaseHTTPRequestHandler):
 
         Same host is any address of this box, not just loopback: srcds binds its
         outgoing sockets to its -ip, so the game server's request to 127.0.0.1
-        arrives FROM the box's LAN address (10.9.1.13)."""
+        arrives FROM the box's LAN address."""
         if own_address(self.client_address[0]) and not self.headers.get("X-Forwarded-For"):
             return True
         key = self.relay.cfg.key

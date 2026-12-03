@@ -1,6 +1,6 @@
 """Live check against a REAL server, over RCON. Skipped unless LIVE_HOST is set:
 
-    LIVE_HOST=10.9.1.13 LIVE_PORT=27015 RCON_PASSWORD=... python3 -m unittest tests/test_live.py
+    LIVE_HOST=<game-host> LIVE_PORT=27015 RCON_PASSWORD=... python3 -m unittest tests/test_live.py
 
 Spawns a throwaway radio at the map's origin, plays a real YouTube song through
 the relay, pauses/resumes/skips it, and removes the radio. Run it when nobody is

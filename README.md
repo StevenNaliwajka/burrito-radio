@@ -1,6 +1,6 @@
 # Burrito Radio
 
-Public: https://github.com/StevenNaliwajka/burrito-radio (developed on GitLab `gmod/gmod-radio`; push both).
+Source: https://github.com/StevenNaliwajka/burrito-radio. MIT licence ([LICENSE](LICENSE)).
 
 *The mod is Burrito's: its name, category (Spawn menu → Burrito), author, entity class
 (`burrito_radio`) and convars (`bradio_*`). "Naliwajka" appears only in server addresses
@@ -13,10 +13,10 @@ positioned in 3D, fading out with distance and muffled behind walls.
 That gives you music going off in the distance on gmod.naliwajka.com.
 
 ```
- player's game  ──GET https://www.naliwajka.com/radio/a/yt-<id>.mp3──▶ EdgeGate ──▶ relay :8090
-       ▲                                                                         ▲
-       │ state (net): what plays, since when                                     │ resolve / fetch
- GMod server (addon) ─────────────── http://127.0.0.1:8090/radio ────────────────┘ (yt-dlp + ffmpeg)
+ player's game ─GET https://www.naliwajka.com/radio/a/yt-<id>.mp3─▶ reverse proxy ─▶ relay :8090
+       ▲                                                                               ▲
+       │ state (net): what plays, since when                                           │ resolve / fetch
+ GMod server (addon) ────────────────── http://127.0.0.1:8090/radio ───────────────────┘ (yt-dlp + ffmpeg)
 ```
 
 | Piece | Where | What |
@@ -63,7 +63,7 @@ Pinned radios and their queues: `data/burrito_radio/maps/<map>.json`.
 | Convar | Default | |
 |---|---|---|
 | `bradio_relay_url` | `http://127.0.0.1:8090/radio` | where the server reaches the relay |
-| `bradio_public_url` | `https://www.naliwajka.com/radio` | where players' games download the audio |
+| `bradio_public_url` | `https://www.naliwajka.com/radio` | where players' games download the audio. The default is the official server's relay, which only serves songs IT fetched: **any other server must run its own relay and set this** (see Install) |
 | `bradio_relay_key` | *(empty)* | the relay's `RADIO_KEY`, only when it runs on another box |
 | `bradio_owners` | *(empty)* | SteamID64s with full rights on every radio (the server owner) |
 | `bradio_add` | `0` | `1` = only the radio's owner and admins may queue |
@@ -73,18 +73,45 @@ Pinned radios and their queues: `data/burrito_radio/maps/<map>.json`.
 | `bradio_max_per_player` | `1` | radios one player may have out |
 | `bradio_vote_ratio` | `0.5` | share of listeners needed to vote-skip |
 
-On a game server that is NOT the relay's box (the BMX test server), put the settings in
+On a game server that is NOT the relay's box, put the settings in
 `garrysmod/cfg/burrito_radio.cfg`; the addon runs it at load:
 
-    bradio_relay_url "http://10.9.1.13:8090/radio"
-    bradio_relay_key "<RADIO_KEY from /etc/naliwajka-radio/relay.env on 10.9.1.13>"
+    bradio_relay_url "http://<relay-host>:8090/radio"
+    bradio_relay_key "<RADIO_KEY from /etc/naliwajka-radio/relay.env on the relay's box>"
 
 Admin console: `bradio_status`, `bradio_place [0]`, `bradio_play "<link or words>" [stationId]`.
+Client console (any player): `bradio_debug` prints each nearby radio's channel (song key,
+time, length, volume, state) against where the server says the song should be;
+`bradio_rebuild` redraws the radio's textures if they come out blank after a video reset.
 "Admin" is the CAMI privilege `bradio_admin` (ULX: admin and up), else `IsAdmin()`.
 
 **`-allowlocalhttp`**: GMod refuses `HTTP()` to 127.0.0.1 and private addresses unless srcds
-is started with it. Petopia's `bin/ttt-server` passes it. Without it the menu says the
+is started with it: add it to your srcds launch line. Without it the menu says the
 relay is not answering, and `bradio_status` shows why.
+
+## Install (your own server)
+
+1. **The addon.** Copy `lua/` and `materials/` (and `addon.json`) into
+   `garrysmod/addons/burrito_radio/` on the game server, then restart it or change map
+   once so the folder is mounted. Clients get the Lua and the icon from the server.
+2. **The relay.** On a Debian (or Debian-based) box with systemd, usually the game server
+   itself, copy the `relay/` folder over and run `./setup.sh` **as root**. It installs
+   python3, ffmpeg and curl from apt, creates the `radio` user, installs the
+   `naliwajka-radio` service and the daily yt-dlp update timer, fetches yt-dlp and deno
+   into `/opt/naliwajka-radio/bin`, writes `/etc/naliwajka-radio/relay.env` once (with a
+   random `RADIO_KEY`) and checks `/radio/health`. It listens on port 8090.
+3. **Make the relay reachable by players** at a public https URL ending in `/radio`
+   (a reverse proxy in front of `:8090`, or the port opened directly), and set the
+   convars in `server.cfg` or `garrysmod/cfg/burrito_radio.cfg`:
+
+       bradio_public_url "https://<your-domain>/radio"
+       bradio_relay_url  "http://127.0.0.1:8090/radio"    # the default, when the relay is on this box
+       bradio_owners     "<your SteamID64>"
+
+   Leaving `bradio_public_url` at its default points your players at the official
+   server's relay, which does not have your server's songs, so nothing plays.
+4. Start srcds with `-allowlocalhttp` (below), then `bradio_status` in the server console
+   says whether the relay answers.
 
 ## The relay
 
@@ -144,11 +171,11 @@ Preview without the game (what `docs/preview.png` is):
     tests/run.sh                         # offline: everything below (needs Lua 5.1 or Docker)
     # tests/FEATURES.txt lists every feature and the test that proves it;
     # tests/test_features.py fails when a feature has no test or a test no feature.
-    LIVE_HOST=10.9.1.13 LIVE_PORT=27015 RCON_PASSWORD=... python3 -m unittest tests/test_live.py
+    LIVE_HOST=<game-host> LIVE_PORT=27015 RCON_PASSWORD=... python3 -m unittest tests/test_live.py
                                          # on a real server: plays a real YouTube song
     RCON_PASSWORD=... tools/hotload.py <host> <port>   # reload a running server + its players
-    tools/deploy.sh 10.9.1.13            # relay + addon to Petopia (gmod.naliwajka.com)
-    tools/deploy.sh 10.9.1.13 --addon    # Lua only (autorefresh picks it up live)
+    tools/deploy.sh <relay-host>         # relay + addon, over root ssh
+    tools/deploy.sh <relay-host> --addon # Lua only (autorefresh picks it up live)
 
-The first install of the addon needs a server restart to mount the folder. EdgeGate routes
-`naliwajka.com/radio` to `10.9.1.13:8090` (MGMT `Config/edgegate.json`).
+The first install of the addon needs a server restart to mount the folder. On the
+official server a reverse proxy routes `www.naliwajka.com/radio` to the relay's `:8090`.

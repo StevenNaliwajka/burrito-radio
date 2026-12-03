@@ -3,7 +3,7 @@
 
     RCON_PASSWORD=... tools/hotload.py <host> <port>
 
-Copies tools/hotload.lua into garrysmod/lua/ over ssh (root@host) and runs it
+Copies tools/hotload.lua into garrysmod/lua/ over ssh (as root) and runs it
 through RCON. Deploy the files first (tools/deploy.sh <host> --addon)."""
 import os
 import socket
@@ -56,7 +56,7 @@ def main():
     pw = os.environ["RCON_PASSWORD"]
     gm = os.environ.get("GM", "/opt/gmod/garrysmod")
     with open(os.path.join(HERE, "hotload.lua"), "rb") as f:
-        subprocess.run(["ssh", "root@" + host, "install -o gmod -g gmod -m 0644 /dev/stdin %s/lua/bradio_hotload.lua" % gm],
+        subprocess.run(["ssh", "-l", "root", host, "install -o gmod -g gmod -m 0644 /dev/stdin %s/lua/bradio_hotload.lua" % gm],
                        stdin=f, check=True)
     print(rcon(host, port, pw, "lua_openscript bradio_hotload.lua").strip())
 

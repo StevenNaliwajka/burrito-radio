@@ -379,9 +379,9 @@ end)
 
 test("per-box settings come from cfg/burrito_radio.cfg", function()
     local W = world({ noRadio = true })
-    W.data["cfg/burrito_radio.cfg"] = '// comment\nbradio_relay_url "http://10.9.1.13:8090/radio"\nbradio_relay_key abc123\nsv_cheats 1\n'
+    W.data["cfg/burrito_radio.cfg"] = '// comment\nbradio_relay_url "http://203.0.113.13:8090/radio"\nbradio_relay_key abc123\nsv_cheats 1\n'
     eq(BRadio.LoadLocalCfg(), 2)
-    eq(W.cvars.bradio_relay_url, "http://10.9.1.13:8090/radio")
+    eq(W.cvars.bradio_relay_url, "http://203.0.113.13:8090/radio")
     eq(W.cvars.bradio_relay_key, "abc123")
     eq(W.cvars.sv_cheats, nil, "only the radio's own convars")
 end)
